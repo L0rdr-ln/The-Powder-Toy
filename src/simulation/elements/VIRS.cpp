@@ -107,7 +107,7 @@ int Element_VIRS_update(UPDATE_FUNC_ARGS)
 				}
 				else if (TYP(r) == PT_PLSM)
 				{
-					if (surround_space && sim->rng.chance(10 + int(sim->pv[(y+ry)/CELL][(x+rx)/CELL]), 100))
+					if (surround_space && sim->rng.chance(10 + int(sim->pv[(y+ry)/AIRCELL][(x+rx)/AIRCELL]), 100))
 					{
 						//@ VIRS/VRSS/VRSG + PLSM -> 2xPLSM
 						sim->create_part(i, x, y, PT_PLSM);

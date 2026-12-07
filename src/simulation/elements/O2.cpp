@@ -81,7 +81,7 @@ static int update(UPDATE_FUNC_ARGS)
 			}
 		}
 	}
-	if (parts[i].temp > 9973.15 && sim->pv[y/CELL][x/CELL] > 250.0f)
+	if (parts[i].temp > 9973.15 && sim->pv[y/AIRCELL][x/AIRCELL] > 250.0f)
 	{
 		auto gravx = sim->gravOut.forceX[Vec2{ x, y } / CELL];
 		auto gravy = sim->gravOut.forceY[Vec2{ x, y } / CELL];
@@ -116,7 +116,7 @@ static int update(UPDATE_FUNC_ARGS)
 				if (j != -1)
 					parts[j].temp = MAX_TEMP;
 				parts[i].temp = MAX_TEMP;
-				sim->pv[y/CELL][x/CELL] = MAX_PRESSURE;
+				sim->pv[y/AIRCELL][x/AIRCELL] = MAX_PRESSURE;
 			}
 		}
 	}

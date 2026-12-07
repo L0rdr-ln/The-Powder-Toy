@@ -51,27 +51,26 @@ static int update(UPDATE_FUNC_ARGS)
 {
 	int singularity = -parts[i].life;
 
-	if (sim->pv[y/CELL][x/CELL]<singularity)
-		sim->pv[y/CELL][x/CELL] += 0.1f*(singularity-sim->pv[y/CELL][x/CELL]);
-	if (sim->pv[y/CELL+1][x/CELL]<singularity)
-		sim->pv[y/CELL+1][x/CELL] += 0.1f*(singularity-sim->pv[y/CELL+1][x/CELL]);
-	if (sim->pv[y/CELL-1][x/CELL]<singularity)
-		sim->pv[y/CELL-1][x/CELL] += 0.1f*(singularity-sim->pv[y/CELL-1][x/CELL]);
+	if (sim->pv[y/AIRCELL][x/AIRCELL]<singularity)
+		sim->pv[y/AIRCELL][x/AIRCELL] += AirRelax(0.1f)*(singularity-sim->pv[y/AIRCELL][x/AIRCELL]);
+	if (sim->pv[y/AIRCELL+1][x/AIRCELL]<singularity)
+		sim->pv[y/AIRCELL+1][x/AIRCELL] += AirRelax(0.1f)*(singularity-sim->pv[y/AIRCELL+1][x/AIRCELL]);
+	if (sim->pv[y/AIRCELL-1][x/AIRCELL]<singularity)
+		sim->pv[y/AIRCELL-1][x/AIRCELL] += AirRelax(0.1f)*(singularity-sim->pv[y/AIRCELL-1][x/AIRCELL]);
 
-	sim->pv[y/CELL][x/CELL+1]   = restrict_flt(sim->pv[y/CELL][x/CELL+1]   + 0.1f*(singularity-sim->pv[y/CELL][x/CELL+1]),   MIN_PRESSURE, MAX_PRESSURE);
-	sim->pv[y/CELL+1][x/CELL+1] = restrict_flt(sim->pv[y/CELL+1][x/CELL+1] + 0.1f*(singularity-sim->pv[y/CELL+1][x/CELL+1]), MIN_PRESSURE, MAX_PRESSURE);
-	sim->pv[y/CELL][x/CELL-1]   = restrict_flt(sim->pv[y/CELL][x/CELL-1]   + 0.1f*(singularity-sim->pv[y/CELL][x/CELL-1]),   MIN_PRESSURE, MAX_PRESSURE);
-	sim->pv[y/CELL-1][x/CELL-1] = restrict_flt(sim->pv[y/CELL-1][x/CELL-1] + 0.1f*(singularity-sim->pv[y/CELL-1][x/CELL-1]), MIN_PRESSURE, MAX_PRESSURE);
+	sim->pv[y/AIRCELL][x/AIRCELL+1]   = restrict_flt(sim->pv[y/AIRCELL][x/AIRCELL+1]   + AirRelax(0.1f)*(singularity-sim->pv[y/AIRCELL][x/AIRCELL+1]),   MIN_PRESSURE, MAX_PRESSURE);
+	sim->pv[y/AIRCELL+1][x/AIRCELL+1] = restrict_flt(sim->pv[y/AIRCELL+1][x/AIRCELL+1] + AirRelax(0.1f)*(singularity-sim->pv[y/AIRCELL+1][x/AIRCELL+1]), MIN_PRESSURE, MAX_PRESSURE);
+	sim->pv[y/AIRCELL][x/AIRCELL-1]   = restrict_flt(sim->pv[y/AIRCELL][x/AIRCELL-1]   + AirRelax(0.1f)*(singularity-sim->pv[y/AIRCELL][x/AIRCELL-1]),   MIN_PRESSURE, MAX_PRESSURE);
+	sim->pv[y/AIRCELL-1][x/AIRCELL-1] = restrict_flt(sim->pv[y/AIRCELL-1][x/AIRCELL-1] + AirRelax(0.1f)*(singularity-sim->pv[y/AIRCELL-1][x/AIRCELL-1]), MIN_PRESSURE, MAX_PRESSURE);
 
 	if (parts[i].life<1) {
 		//Pop!
-		for (auto rx = -1; rx <= 1; rx++)
+		// the 3x3 blocks around it, which are 3*AIRSCALE x 3*AIRSCALE air cells
+		for (auto crx = (x/CELL-1)*AIRSCALE; crx < (x/CELL+2)*AIRSCALE; crx++)
 		{
-			auto crx = (x/CELL)+rx;
-			for (auto ry = -1; ry <= 1; ry++)
+			for (auto cry = (y/CELL-1)*AIRSCALE; cry < (y/CELL+2)*AIRSCALE; cry++)
 			{
-				auto cry = (y/CELL)+ry;
-				if (cry >= 0 && crx >= 0 && crx < XCELLS && cry < YCELLS) {
+				if (InAirBounds(crx, cry)) {
 					sim->pv[cry][crx] = restrict_flt(sim->pv[cry][crx] + (float)parts[i].tmp, MIN_PRESSURE, MAX_PRESSURE);
 				}
 			}

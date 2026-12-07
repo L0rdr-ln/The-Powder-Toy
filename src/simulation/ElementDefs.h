@@ -88,6 +88,11 @@ constexpr bool InBounds(int x, int y)
 	return RES.OriginRect().Contains({ x, y });
 }
 
+constexpr bool InAirBounds(int x, int y)
+{
+	return x >= 0 && y >= 0 && x < AXCELLS && y < AYCELLS;
+}
+
 constexpr bool InCellBounds(int x, int y)
 {
 	return CELLS.OriginRect().Contains({ x, y });

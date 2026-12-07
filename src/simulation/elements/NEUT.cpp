@@ -57,7 +57,7 @@ static int update(UPDATE_FUNC_ARGS)
 {
 	auto &sd = SimulationData::CRef();
 	auto &elements = sd.elements;
-	unsigned int pressureFactor = 3 + (int)sim->pv[y/CELL][x/CELL];
+	unsigned int pressureFactor = 3 + (int)sim->pv[y/AIRCELL][x/AIRCELL];
 	for (int rx = -1; rx <= 1; rx++)
 	{
 		for (int ry = -1; ry <= 1; ry++)
@@ -94,7 +94,7 @@ static int update(UPDATE_FUNC_ARGS)
 						parts[ID(r)].vx = 0.25f*parts[ID(r)].vx + parts[i].vx;
 						parts[ID(r)].vy = 0.25f*parts[ID(r)].vy + parts[i].vy;
 					}
-					sim->pv[y/CELL][x/CELL] += 10.0f * CFDS; //Used to be 2, some people said nukes weren't powerful enough
+					sim->pv[y/AIRCELL][x/AIRCELL] += AirAdd(10.0f * CFDS); //Used to be 2, some people said nukes weren't powerful enough
 					Element_FIRE_update(UPDATE_FUNC_SUBCALL_ARGS);
 				}
 				break;
@@ -285,6 +285,6 @@ static int DeutExplosion(Simulation * sim, int n, int x, int y, float temp, int 
 		else if (sim->parts.MaxPartsReached())
 			break;
 	}
-	sim->pv[y/CELL][x/CELL] += (6.0f * CFDS)*n;
+	sim->pv[y/AIRCELL][x/AIRCELL] += AirAdd((6.0f * CFDS)*n);
 	return 0;
 }

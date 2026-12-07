@@ -50,7 +50,7 @@ static int update(UPDATE_FUNC_ARGS)
 {
 	auto &sd = SimulationData::CRef();
 	auto &elements = sd.elements;
-	if ((parts[i].tmp == 0 && sim->pv[y/CELL][x/CELL] > parts[i].temp-273.15f) || (parts[i].tmp == 2 && sim->pv[y/CELL][x/CELL] < parts[i].temp-273.15f))
+	if ((parts[i].tmp == 0 && sim->pv[y/AIRCELL][x/AIRCELL] > parts[i].temp-273.15f) || (parts[i].tmp == 2 && sim->pv[y/AIRCELL][x/AIRCELL] < parts[i].temp-273.15f))
 	{
 		for (auto rx = -2; rx <= 2; rx++)
 		{
@@ -79,7 +79,7 @@ static int update(UPDATE_FUNC_ARGS)
 	if (parts[i].tmp == 1)
 	{
 		bool setFilt = true;
-		float photonWl = sim->pv[y / CELL][x / CELL];
+		float photonWl = sim->pv[y / AIRCELL][x / AIRCELL];
 		if (setFilt)
 		{
 			for (auto rx = -1; rx <= 1; rx++)

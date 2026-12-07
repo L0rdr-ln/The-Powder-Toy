@@ -56,7 +56,7 @@ static int update(UPDATE_FUNC_ARGS)
 {
 	auto &sd = SimulationData::CRef();
 	auto &elements = sd.elements;
-	sim->pv[y/CELL][x/CELL] -= .003f;
+	sim->pv[y/AIRCELL][x/AIRCELL] -= AirAdd(.003f);
 	int under = pmap[y][x];
 	int utype = TYP(under);
 	int uID = ID(under);
@@ -76,7 +76,7 @@ static int update(UPDATE_FUNC_ARGS)
 		break;
 	}
 	case PT_DEUT:
-		if (sim->rng.chance(-((int)sim->pv[y / CELL][x / CELL] - 4) + (parts[uID].life / 100), 200))
+		if (sim->rng.chance(-((int)sim->pv[y / AIRCELL][x / AIRCELL] - 4) + (parts[uID].life / 100), 200))
 		{
 			DeutImplosion(sim, parts[uID].life, x, y, restrict_flt(parts[uID].temp + parts[uID].life * 500, MIN_TEMP, MAX_TEMP), PT_PROT);
 			sim->kill_part(uID);
@@ -143,7 +143,7 @@ static int update(UPDATE_FUNC_ARGS)
 		{
 			sim->create_part(uID, x, y, PT_FIRE);
 			parts[uID].temp += restrict_flt(float(elements[utype].Flammable * 5), MIN_TEMP, MAX_TEMP);
-			sim->pv[y / CELL][x / CELL] += 1.00f;
+			sim->pv[y / AIRCELL][x / AIRCELL] += AirAdd(1.00f);
 		}
 		//prevent inactive sparkable elements from being sparked
 		else if ((elements[utype].Properties&PROP_CONDUCTS) && parts[uID].life <= 4)
@@ -225,7 +225,7 @@ static int DeutImplosion(Simulation * sim, int n, int x, int y, float temp, int 
 		else if (sim->parts.MaxPartsReached())
 			break;
 	}
-	sim->pv[y/CELL][x/CELL] -= (6.0f * CFDS)*n;
+	sim->pv[y/AIRCELL][x/AIRCELL] -= AirAdd((6.0f * CFDS)*n);
 	return 0;
 }
 

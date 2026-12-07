@@ -72,7 +72,7 @@ static int update(UPDATE_FUNC_ARGS)
 				}
 				else if (rt!=PT_CLNE&&rt!=PT_THDR&&rt!=PT_SPRK&&rt!=PT_DMND&&rt!=PT_FIRE)
 				{
-					sim->pv[y/CELL][x/CELL] = restrict_flt(sim->pv[y/CELL][x/CELL] + 100.0f, MIN_PRESSURE, MAX_PRESSURE);
+					sim->pv[y/AIRCELL][x/AIRCELL] = restrict_flt(sim->pv[y/AIRCELL][x/AIRCELL] + AirAdd(100.0f), MIN_PRESSURE, MAX_PRESSURE);
 					if (sim->legacy_enable && sim->rng.chance(1, 200))
 					{
 						//@ THDR -> FIRE

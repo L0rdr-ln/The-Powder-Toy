@@ -300,20 +300,28 @@ void Simulation::Load(const GameSave *save, bool includePressure, Vec2<int> bloc
 		}
 		if (includePressure)
 		{
-			if (save->hasPressure)
+			// saves store the air per block; every block covers AIRSCALE x AIRSCALE air cells
+			for (auto sy = 0; sy < AIRSCALE; sy++)
 			{
-				pv[bpos.Y][bpos.X] = save->pressure[spos];
-				vx[bpos.Y][bpos.X] = save->velocityX[spos];
-				vy[bpos.Y][bpos.X] = save->velocityY[spos];
-			}
-			if (save->hasAmbientHeat)
-			{
-				hv[bpos.Y][bpos.X] = save->ambientHeat[spos];
-			}
-			if (save->hasBlockAirMaps)
-			{
-				air->bmap_blockair [bpos.Y][bpos.X] = save->blockAir [spos];
-				air->bmap_blockairh[bpos.Y][bpos.X] = save->blockAirh[spos];
+				for (auto sx = 0; sx < AIRSCALE; sx++)
+				{
+					auto ay = bpos.Y*AIRSCALE+sy, ax = bpos.X*AIRSCALE+sx;
+					if (save->hasPressure)
+					{
+						pv[ay][ax] = save->pressure[spos];
+						vx[ay][ax] = save->velocityX[spos];
+						vy[ay][ax] = save->velocityY[spos];
+					}
+					if (save->hasAmbientHeat)
+					{
+						hv[ay][ax] = save->ambientHeat[spos];
+					}
+					if (save->hasBlockAirMaps)
+					{
+						air->bmap_blockair [ay][ax] = save->blockAir [spos];
+						air->bmap_blockairh[ay][ax] = save->blockAirh[spos];
+					}
+				}
 			}
 		}
 		if (useGravityMaps)
@@ -431,12 +439,24 @@ std::unique_ptr<GameSave> Simulation::Save(bool includePressure, Rect<int> partR
 		}
 		if (includePressure)
 		{
-			newSave->pressure[bpos] = pv[bpos.Y + blockP.Y][bpos.X + blockP.X];
-			newSave->velocityX[bpos] = vx[bpos.Y + blockP.Y][bpos.X + blockP.X];
-			newSave->velocityY[bpos] = vy[bpos.Y + blockP.Y][bpos.X + blockP.X];
-			newSave->ambientHeat[bpos] = hv[bpos.Y + blockP.Y][bpos.X + blockP.X];
-			newSave->blockAir[bpos] = air->bmap_blockair[bpos.Y + blockP.Y][bpos.X + blockP.X];
-			newSave->blockAirh[bpos] = air->bmap_blockairh[bpos.Y + blockP.Y][bpos.X + blockP.X];
+			// saves store the air per block: average the block's air cells (and block air if any of them does)
+			auto sp = 0.0f, svx = 0.0f, svy = 0.0f, sh = 0.0f;
+			unsigned char ba = 0, bah = 0;
+			for (auto sy = 0; sy < AIRSCALE; sy++)
+			{
+				for (auto sx = 0; sx < AIRSCALE; sx++)
+				{
+					auto ay = (bpos.Y + blockP.Y)*AIRSCALE+sy, ax = (bpos.X + blockP.X)*AIRSCALE+sx;
+					sp += pv[ay][ax]; svx += vx[ay][ax]; svy += vy[ay][ax]; sh += hv[ay][ax];
+					ba = std::max(ba, air->bmap_blockair[ay][ax]); bah = std::max(bah, air->bmap_blockairh[ay][ax]);
+				}
+			}
+			newSave->pressure[bpos] = sp / AIRAREA;
+			newSave->velocityX[bpos] = svx / AIRAREA;
+			newSave->velocityY[bpos] = svy / AIRAREA;
+			newSave->ambientHeat[bpos] = sh / AIRAREA;
+			newSave->blockAir[bpos] = ba;
+			newSave->blockAirh[bpos] = bah;
 		}
 		if (grav)
 		{
@@ -1140,7 +1160,7 @@ int Simulation::eval_move(int pt, int nx, int ny, unsigned *rr) const
 			else
 				pressureResistance = 4.0f;
 
-			if (pv[ny/CELL][nx/CELL] < -pressureResistance || pv[ny/CELL][nx/CELL] > pressureResistance)
+			if (pv[ny/AIRCELL][nx/AIRCELL] < -pressureResistance || pv[ny/AIRCELL][nx/AIRCELL] > pressureResistance)
 				result = 2;
 			else
 				result = 0;
@@ -1312,7 +1332,7 @@ int Simulation::try_move(int i, int x, int y, int nx, int ny)
 				float pressureResistance = 0.0f;
 				pressureResistance = (parts[ID(r)].tmp > 0) ? (float)parts[ID(r)].tmp : 4.0f;
 
-				if (pv[ny/CELL][nx/CELL] >= -pressureResistance && pv[ny/CELL][nx/CELL] <= pressureResistance)
+				if (pv[ny/AIRCELL][nx/AIRCELL] >= -pressureResistance && pv[ny/AIRCELL][nx/AIRCELL] <= pressureResistance)
 				{
 					//@ PHOT + INVIS -> NEUT + INVIS
 					part_change_type(i,x,y,PT_NEUT);
@@ -2338,19 +2358,29 @@ void SimulationImpl::UpdateParticles(int start, int end)
 			set_emap(x/CELL, y/CELL);
 
 		//adding to velocity from the particle's velocity
-		vx[y/CELL][x/CELL] = vx[y/CELL][x/CELL]*elements[t].AirLoss + elements[t].AirDrag*parts[i].vx;
-		vy[y/CELL][x/CELL] = vy[y/CELL][x/CELL]*elements[t].AirLoss + elements[t].AirDrag*parts[i].vy;
+		// An air cell is 1/AIRAREA of a block and holds 1/AIRAREA as many particles as a block did, so each particle acts on its air
+		// cell as if it were applied AIRAREA times (this keeps drag, black/white holes etc. as strong per area as on the old 4x4 grid).
+		{
+			auto airLoss = elements[t].AirLoss, lossK = 1.0f, dragK = 0.0f;
+			for (auto k = 0; k < AIRAREA; k++)
+			{
+				dragK += lossK; // 1 + L + L^2 + ...
+				lossK *= airLoss; // L^AIRAREA
+			}
+			vx[y/AIRCELL][x/AIRCELL] = vx[y/AIRCELL][x/AIRCELL]*lossK + elements[t].AirDrag*dragK*parts[i].vx;
+			vy[y/AIRCELL][x/AIRCELL] = vy[y/AIRCELL][x/AIRCELL]*lossK + elements[t].AirDrag*dragK*parts[i].vy;
+		}
 
 		if (elements[t].HotAir)
 		{
 			if (t==PT_GAS||t==PT_NBLE)
 			{
-				if (pv[y/CELL][x/CELL]<3.5f)
-					pv[y/CELL][x/CELL] += 4.0f*elements[t].HotAir*(3.5f-pv[y/CELL][x/CELL]);
+				if (pv[y/AIRCELL][x/AIRCELL]<3.5f)
+					pv[y/AIRCELL][x/AIRCELL] = 3.5f - (3.5f-pv[y/AIRCELL][x/AIRCELL])*std::pow(1.0f - 4.0f*elements[t].HotAir, float(AIRAREA));
 			}
 			else//add the hotair variable to the pressure map, like black hole, or white hole.
 			{
-				pv[y/CELL][x/CELL] += 4.0f*elements[t].HotAir;
+				pv[y/AIRCELL][x/AIRCELL] += 4.0f*elements[t].HotAir*AIRAREA;
 			}
 		}
 
@@ -2363,8 +2393,8 @@ void SimulationImpl::UpdateParticles(int start, int end)
 			parts[i].vy *= elements[t].Loss;
 		}
 		//particle gets velocity from the vx and vy maps
-		parts[i].vx += elements[t].Advection*vx[y/CELL][x/CELL] + neighbourhood.pGravX;
-		parts[i].vy += elements[t].Advection*vy[y/CELL][x/CELL] + neighbourhood.pGravY;
+		parts[i].vx += elements[t].Advection*vx[y/AIRCELL][x/AIRCELL] + neighbourhood.pGravX;
+		parts[i].vy += elements[t].Advection*vy[y/AIRCELL][x/AIRCELL] + neighbourhood.pGravY;
 
 
 		if (elements[t].Diffusion)//the random diffusion that gasses have
@@ -2451,13 +2481,13 @@ bool SimulationImpl::TransitionPhase(int i, const Neighbourhood &neighbourhood)
 			// Heat transfer with air
 			if (aheat_enable && !(elements[t].Properties&PROP_NOAMBHEAT))
 			{
-				auto dtemp = hv[y/CELL][x/CELL] - parts[i].temp; // Temperature difference
+				auto dtemp = hv[y/AIRCELL][x/AIRCELL] - parts[i].temp; // Temperature difference
 				auto hc = sd.HeatCapacityOf(parts[i]);
 				auto alpha = std::min(0.04f, 0.4f * hc); // alpha / heat_capacity must be < 1
 
 				// Here we completely ignore that there are CELL^2 "air pixels" in a cell, and the heat capacity of air
 				parts[i].temp = restrict_flt(parts[i].temp + alpha*dtemp / hc, MIN_TEMP, MAX_TEMP);
-				hv[y/CELL][x/CELL] = restrict_flt(hv[y/CELL][x/CELL] - alpha*dtemp, MIN_TEMP, MAX_TEMP);
+				hv[y/AIRCELL][x/AIRCELL] = restrict_flt(hv[y/AIRCELL][x/AIRCELL] - alpha*dtemp*AIRAREA, MIN_TEMP, MAX_TEMP); // a smaller air cell warms faster
 			}
 
 			// Heat transfer with other elements
@@ -2510,10 +2540,10 @@ bool SimulationImpl::TransitionPhase(int i, const Neighbourhood &neighbourhood)
 			// change boiling point with pressure
 			if (((elements[t].Properties&TYPE_LIQUID) && sd.IsElementOrNone(elements[t].HighTemperatureTransition) && (elements[elements[t].HighTemperatureTransition].Properties&TYPE_GAS))
 			        || t==PT_LNTG || t==PT_SLTW)
-				ctemph -= 2.0f*pv[y/CELL][x/CELL];
+				ctemph -= 2.0f*pv[y/AIRCELL][x/AIRCELL];
 			else if (((elements[t].Properties&TYPE_GAS) && sd.IsElementOrNone(elements[t].LowTemperatureTransition) && (elements[elements[t].LowTemperatureTransition].Properties&TYPE_LIQUID))
 			         || t==PT_WTRV)
-				ctempl -= 2.0f*pv[y/CELL][x/CELL];
+				ctempl -= 2.0f*pv[y/AIRCELL][x/AIRCELL];
 			auto s = 1;
 
 			//A fix for ice with ctype = 0
@@ -2576,7 +2606,7 @@ bool SimulationImpl::TransitionPhase(int i, const Neighbourhood &neighbourhood)
 				}
 				else if (t == PT_CRMC)
 				{
-					float pres = std::max((pv[y/CELL][x/CELL]+pv[(y-2)/CELL][x/CELL]+pv[(y+2)/CELL][x/CELL]+pv[y/CELL][(x-2)/CELL]+pv[y/CELL][(x+2)/CELL])*2.0f, 0.0f);
+					float pres = std::max((pv[y/AIRCELL][x/AIRCELL]+pv[(y-2)/AIRCELL][x/AIRCELL]+pv[(y+2)/AIRCELL][x/AIRCELL]+pv[y/AIRCELL][(x-2)/AIRCELL]+pv[y/AIRCELL][(x+2)/AIRCELL])*2.0f, 0.0f);
 					if (ctemph < pres+elements[PT_CRMC].HighTemperature)
 						s = 0;
 					else
@@ -2630,7 +2660,7 @@ bool SimulationImpl::TransitionPhase(int i, const Neighbourhood &neighbourhood)
 						}
 						else if (parts[i].ctype == PT_CRMC)
 						{
-							float pres = std::max((pv[y/CELL][x/CELL]+pv[(y-2)/CELL][x/CELL]+pv[(y+2)/CELL][x/CELL]+pv[y/CELL][(x-2)/CELL]+pv[y/CELL][(x+2)/CELL])*2.0f, 0.0f);
+							float pres = std::max((pv[y/AIRCELL][x/AIRCELL]+pv[(y-2)/AIRCELL][x/AIRCELL]+pv[(y+2)/AIRCELL][x/AIRCELL]+pv[y/AIRCELL][(x-2)/AIRCELL]+pv[y/AIRCELL][(x+2)/AIRCELL])*2.0f, 0.0f);
 							if (ctemph >= pres+elements[PT_CRMC].HighTemperature)
 								s = 0;
 						}
@@ -2694,7 +2724,7 @@ bool SimulationImpl::TransitionPhase(int i, const Neighbourhood &neighbourhood)
 					}
 				}
 				if ((elements[t].Properties&TYPE_GAS) && !(elements[parts[i].type].Properties&TYPE_GAS))
-					pv[y/CELL][x/CELL] += 0.50f;
+					pv[y/AIRCELL][x/AIRCELL] += 0.50f*AIRAREA;
 
 				if (t == PT_NONE)
 				{
@@ -2739,8 +2769,8 @@ bool SimulationImpl::TransitionPhase(int i, const Neighbourhood &neighbourhood)
 		}
 		else
 		{
-			if (!(air->bmap_blockairh[y/CELL][x/CELL]&0x8))
-				air->bmap_blockairh[y/CELL][x/CELL]++;
+			if (!(air->bmap_blockairh[y/AIRCELL][x/AIRCELL]&0x8))
+				air->bmap_blockairh[y/AIRCELL][x/AIRCELL] = std::min(air->bmap_blockairh[y/AIRCELL][x/AIRCELL] + AIRAREA, 0x8); // half of the cell's pixels insulating blocks it
 			parts[i].temp = restrict_flt(parts[i].temp, MIN_TEMP, MAX_TEMP);
 		}
 	}
@@ -2784,32 +2814,32 @@ bool SimulationImpl::TransitionPhase(int i, const Neighbourhood &neighbourhood)
 	}
 
 	//the basic explosion, from the .explosive variable
-	if ((elements[t].Explosive&2) && pv[y/CELL][x/CELL]>2.5f)
+	if ((elements[t].Explosive&2) && pv[y/AIRCELL][x/AIRCELL]>2.5f)
 	{
 		parts[i].life = rng.between(180, 259);
 		parts[i].temp = restrict_flt(elements[PT_FIRE].DefaultProperties.temp + (elements[t].Flammable/2), MIN_TEMP, MAX_TEMP);
 		t = PT_FIRE;
 		part_change_type(i,x,y,t);
-		pv[y/CELL][x/CELL] += 0.25f * CFDS;
+		pv[y/AIRCELL][x/AIRCELL] += 0.25f * CFDS * AIRAREA;
 	}
 
 	{
 		auto s = 1;
 		auto gravtot = std::abs(gravOut.forceX[Vec2{ x, y } / CELL]) +
 		               std::abs(gravOut.forceY[Vec2{ x, y } / CELL]);
-		if (elements[t].HighPressureTransition != NT && pv[y/CELL][x/CELL]>elements[t].HighPressure) {
+		if (elements[t].HighPressureTransition != NT && pv[y/AIRCELL][x/AIRCELL]>elements[t].HighPressure) {
 			// particle type change due to high pressure
 			if (elements[t].HighPressureTransition != ST)
 				t = elements[t].HighPressureTransition;
 			else if (t==PT_BMTL) {
-				if (pv[y/CELL][x/CELL]>2.5f)
+				if (pv[y/AIRCELL][x/AIRCELL]>2.5f)
 					t = PT_BRMT;
-				else if (pv[y/CELL][x/CELL]>1.0f && parts[i].tmp==1)
+				else if (pv[y/AIRCELL][x/AIRCELL]>1.0f && parts[i].tmp==1)
 					t = PT_BRMT;
 				else s = 0;
 			}
 			else s = 0;
-		} else if (elements[t].LowPressureTransition != NT && pv[y/CELL][x/CELL]<elements[t].LowPressure && gravtot<=(elements[t].LowPressure/4.0f)) {
+		} else if (elements[t].LowPressureTransition != NT && pv[y/AIRCELL][x/AIRCELL]<elements[t].LowPressure && gravtot<=(elements[t].LowPressure/4.0f)) {
 			// particle type change due to low pressure
 			if (elements[t].LowPressureTransition != ST)
 				t = elements[t].LowPressureTransition;
@@ -3778,8 +3808,16 @@ void Simulation::BeforeSim(bool willUpdate)
 			{
 				if (emap[y][x])
 					emap[y][x] --;
-				air->bmap_blockair[y][x] = (bmap[y][x]==WL_WALL || bmap[y][x]==WL_WALLELEC || bmap[y][x]==WL_BLOCKAIR || (bmap[y][x]==WL_EWALL && !emap[y][x]));
-				air->bmap_blockairh[y][x] = (air->bmap_blockair[y][x] || bmap[y][x]==WL_GRAV) ? 0x8 : 0;
+				auto blockair = (bmap[y][x]==WL_WALL || bmap[y][x]==WL_WALLELEC || bmap[y][x]==WL_BLOCKAIR || (bmap[y][x]==WL_EWALL && !emap[y][x]));
+				auto blockairh = (blockair || bmap[y][x]==WL_GRAV) ? 0x8 : 0;
+				for (auto sy = 0; sy < AIRSCALE; sy++) // each block covers AIRSCALE x AIRSCALE air cells
+				{
+					for (auto sx = 0; sx < AIRSCALE; sx++)
+					{
+						air->bmap_blockair [y*AIRSCALE+sy][x*AIRSCALE+sx] = blockair;
+						air->bmap_blockairh[y*AIRSCALE+sy][x*AIRSCALE+sx] = blockairh;
+					}
+				}
 			}
 		}
 

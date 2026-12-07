@@ -64,7 +64,7 @@ static int update(UPDATE_FUNC_ARGS)
 	if (parts[i].life > 100)
 		parts[i].life = 100;
 
-	float pres = sim->pv[y/CELL][x/CELL];
+	float pres = sim->pv[y/AIRCELL][x/AIRCELL];
 
 	//Base evaporates into BOYL or increases concentration
 	if (parts[i].life < 100 && pres < 10.0f && parts[i].temp > (120.0f + 273.15f))

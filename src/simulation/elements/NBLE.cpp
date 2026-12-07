@@ -51,7 +51,7 @@ static int update(UPDATE_FUNC_ARGS)
 {
 	auto &sd = SimulationData::CRef();
 	auto &can_move = sd.can_move;
-	if (parts[i].temp > 5273.15 && sim->pv[y/CELL][x/CELL] > 100.0f)
+	if (parts[i].temp > 5273.15 && sim->pv[y/AIRCELL][x/AIRCELL] > 100.0f)
 	{
 		parts[i].tmp |= 0x1;
 		//@ NBLE -> CO2 + NEUT + PHOT + sometimes ELEC + PLSM
@@ -88,7 +88,7 @@ static int update(UPDATE_FUNC_ARGS)
 				}
 			}
 			parts[i].temp = temp + 1750 + sim->rng.between(0, 499);
-			sim->pv[y/CELL][x/CELL] += 50;
+			sim->pv[y/AIRCELL][x/AIRCELL] += AirAdd(50);
 		}
 	}
 	return 0;

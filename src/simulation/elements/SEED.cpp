@@ -61,7 +61,7 @@ static int update(UPDATE_FUNC_ARGS)
 	auto temp = parts[i].temp;
 
 	// Turn into liquid wax under high temperature and pressure
-	if (temp > 320.0f && sim->pv[y/CELL][x/CELL] > 50.0f && sim->rng.chance(1, 150))
+	if (temp > 320.0f && sim->pv[y/AIRCELL][x/AIRCELL] > 50.0f && sim->rng.chance(1, 150))
 	{
 		//@ SEED -> MWAX
 		sim->create_part(i, x, y, PT_MWAX);

@@ -87,7 +87,7 @@ static int update(UPDATE_FUNC_ARGS)
 	{
 		float otemp = parts[i].temp-273.15f;
 		//Explode!!
-		sim->pv[y/CELL][x/CELL] += 0.5f;
+		sim->pv[y/AIRCELL][x/AIRCELL] += AirAdd(0.5f);
 		parts[i].tmp = 0;
 		if (sim->rng.chance(1, 3))
 		{

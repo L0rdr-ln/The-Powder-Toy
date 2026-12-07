@@ -1060,8 +1060,8 @@ void Renderer::draw_air()
 	auto *vx = sim->vx;
 	auto *vy = sim->vy;
 	auto c = 0x000000_rgb;
-	for (y=0; y<YCELLS; y++)
-		for (x=0; x<XCELLS; x++)
+	for (y=0; y<AYCELLS; y++)
+		for (x=0; x<AXCELLS; x++)
 		{
 			if (displayMode & DISPLAY_AIRP)
 			{
@@ -1126,9 +1126,9 @@ void Renderer::draw_air()
 				c.Green /= 10;
 				c.Blue  /= 10;
 			}
-			for (j=0; j<CELL; j++)//draws the colors
-				for (i=0; i<CELL; i++)
-					video[{ x * CELL + i, y * CELL + j }] = c.Pack();
+			for (j=0; j<AIRCELL; j++)//draws the colors
+				for (i=0; i<AIRCELL; i++)
+					video[{ x * AIRCELL + i, y * AIRCELL + j }] = c.Pack();
 		}
 }
 
@@ -1216,7 +1216,7 @@ void Renderer::DrawWalls()
 						float yf = y*CELL + CELL*0.5f;
 						int oldX = (int)(xf+0.5f), oldY = (int)(yf+0.5f);
 						int newX, newY;
-						float xVel = sim->vx[y][x]*0.125f, yVel = sim->vy[y][x]*0.125f;
+						float xVel = sim->vx[y*AIRSCALE+AIRSCALE/2][x*AIRSCALE+AIRSCALE/2]*0.125f, yVel = sim->vy[y*AIRSCALE+AIRSCALE/2][x*AIRSCALE+AIRSCALE/2]*0.125f;
 						// there is no velocity here, draw a streamline and continue
 						if (!xVel && !yVel)
 						{
@@ -1243,8 +1243,8 @@ void Renderer::DrawWalls()
 							{
 								int wallX = newX/CELL;
 								int wallY = newY/CELL;
-								xVel = sim->vx[wallY][wallX]*0.125f;
-								yVel = sim->vy[wallY][wallX]*0.125f;
+								xVel = sim->vx[newY/AIRCELL][newX/AIRCELL]*0.125f;
+								yVel = sim->vy[newY/AIRCELL][newX/AIRCELL]*0.125f;
 								if (wallX != x && wallY != y && sim->bmap[wallY][wallX] == WL_STREAM)
 									break;
 							}
@@ -1562,9 +1562,9 @@ void Renderer::AdjustHdispLimit()
 		if (sim->aheat_enable && (displayMode & DISPLAY_AIR) && (displayMode & DISPLAY_AIRH))
 		{
 			auto *hv = sim->hv;
-			for (auto p : CELLS.OriginRect())
+			for (auto p : AIRCELLS.OriginRect())
 			{
-				visit(p * CELL, hv[p.Y][p.X]);
+				visit(p * AIRCELL, hv[p.Y][p.X]);
 			}
 		}
 

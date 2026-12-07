@@ -70,8 +70,8 @@ static int update(UPDATE_FUNC_ARGS)
 
 	if (ttan >= 2)
 	{
-		sim->air->bmap_blockair[y/CELL][x/CELL] = 1;
-		sim->air->bmap_blockairh[y/CELL][x/CELL] = 0x8;
+		sim->air->bmap_blockair[y/AIRCELL][x/AIRCELL] = 1;
+		sim->air->bmap_blockairh[y/AIRCELL][x/AIRCELL] = 0x8;
 	}
 	return 0;
 }

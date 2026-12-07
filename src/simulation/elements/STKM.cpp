@@ -457,7 +457,7 @@ void Element_STKM_interact(Simulation *sim, playerst *playerp, int i, int x, int
 		{
 			sim->parts[ID(r)].life = sim->rng.between(30, 49);
 			sim->parts[ID(r)].temp = MAX_TEMP;
-			sim->pv[y/CELL][x/CELL] = restrict_flt(sim->pv[y/CELL][x/CELL] + 140.0f, MIN_PRESSURE, MAX_PRESSURE);
+			sim->pv[y/AIRCELL][x/AIRCELL] = restrict_flt(sim->pv[y/AIRCELL][x/AIRCELL] + AirAdd(140.0f), MIN_PRESSURE, MAX_PRESSURE);
 			damage += 10;
 		}
 
@@ -1011,8 +1011,14 @@ int Element_STKM_movement(playerst *playerp, UPDATE_FUNC_ARGS)
 				if (InCellBounds(bx, by))
 				{
 					const float fanVel = 5.0f;
-					sim->vx[by][bx] = prevHorizVec.X*fanVel;
-					sim->vy[by][bx] = prevHorizVec.Y*fanVel;
+					for (int ay = by*AIRSCALE; ay < (by+1)*AIRSCALE; ay++) // the whole block's worth of air, as on the old 4x4 grid
+					{
+						for (int ax = bx*AIRSCALE; ax < (bx+1)*AIRSCALE; ax++)
+						{
+							sim->vx[ay][ax] = prevHorizVec.X*fanVel;
+							sim->vy[ay][ax] = prevHorizVec.Y*fanVel;
+						}
+					}
 
 					// Recoil
 					headAcc -= prevHorizVec*(fanVel*0.02f);
@@ -1275,11 +1281,11 @@ int Element_STKM_run_stickman(playerst *playerp, UPDATE_FUNC_ARGS)
 		playerp->legacy = false;
 
 	// Extreme ambient temperature causes harm
-	if (sim->aheat_enable && (sim->hv[y/CELL][x/CELL] > (200.0f + 273.14f) || sim->hv[y/CELL][x/CELL] < (-100.0f + 273.15f)))
+	if (sim->aheat_enable && (sim->hv[y/AIRCELL][x/AIRCELL] > (200.0f + 273.14f) || sim->hv[y/AIRCELL][x/AIRCELL] < (-100.0f + 273.15f)))
 		parts[i].life--;
 
 	// Pressure causes harm unless we have FAN power
-	if (!playerp->fan && (sim->pv[y/CELL][x/CELL] > 10.0f || sim->pv[y/CELL][x/CELL] < -10.0f))
+	if (!playerp->fan && (sim->pv[y/AIRCELL][x/AIRCELL] > 10.0f || sim->pv[y/AIRCELL][x/AIRCELL] < -10.0f))
 		parts[i].life--;
 
 	// Keep body temperature
@@ -1535,7 +1541,7 @@ int Element_STKM_run_stickman_legacy(playerst *playerp, UPDATE_FUNC_ARGS)
 		parts[i].temp += 1;
 
 	//Death
-	if (parts[i].life<1 || (sim->pv[y/CELL][x/CELL]>=4.5f && !playerp->fan) ) //If his HP is less than 0 or there is very big wind...
+	if (parts[i].life<1 || (sim->pv[y/AIRCELL][x/AIRCELL]>=4.5f && !playerp->fan) ) //If his HP is less than 0 or there is very big wind...
 	{
 		die(sim, playerp, i);
 		return 1;
@@ -1756,14 +1762,14 @@ int Element_STKM_run_stickman_legacy(playerst *playerp, UPDATE_FUNC_ARGS)
 					{
 						int airx = rx + 3*((((int)playerp->pcomm)&0x02) == 0x02) - 3*((((int)playerp->pcomm)&0x01) == 0x01)+j;
 						int airy = ry+k;
-						sim->pv[airy/CELL][airx/CELL] += 0.03f;
-						if (airy + CELL < YRES)
-							sim->pv[airy/CELL+1][airx/CELL] += 0.03f;
-						if (airx + CELL < XRES)
+						sim->pv[airy/AIRCELL][airx/AIRCELL] += AirAdd(0.03f);
+						if (airy + AIRCELL < YRES)
+							sim->pv[airy/AIRCELL+1][airx/AIRCELL] += AirAdd(0.03f);
+						if (airx + AIRCELL < XRES)
 						{
-							sim->pv[airy/CELL][airx/CELL+1] += 0.03f;
-							if (airy + CELL < YRES)
-								sim->pv[airy/CELL+1][airx/CELL+1] += 0.03f;
+							sim->pv[airy/AIRCELL][airx/AIRCELL+1] += AirAdd(0.03f);
+							if (airy + AIRCELL < YRES)
+								sim->pv[airy/AIRCELL+1][airx/AIRCELL+1] += AirAdd(0.03f);
 						}
 					}
 			}

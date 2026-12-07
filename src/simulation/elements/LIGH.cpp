@@ -73,12 +73,12 @@ static int update(UPDATE_FUNC_ARGS)
 	//Element_FIRE::update(UPDATE_FUNC_SUBCALL_ARGS);
 	if (sim->aheat_enable)
 	{
-		sim->hv[y/CELL][x/CELL] += powderful/50;
-		if (sim->hv[y/CELL][x/CELL] > MAX_TEMP)
-			sim->hv[y/CELL][x/CELL] = MAX_TEMP;
+		sim->hv[y/AIRCELL][x/AIRCELL] += AirAdd(powderful/50);
+		if (sim->hv[y/AIRCELL][x/AIRCELL] > MAX_TEMP)
+			sim->hv[y/AIRCELL][x/AIRCELL] = MAX_TEMP;
 		// If the LIGH was so powerful that it overflowed hv, set to max temp
-		else if (sim->hv[y/CELL][x/CELL] < 0)
-			sim->hv[y/CELL][x/CELL] = MAX_TEMP;
+		else if (sim->hv[y/AIRCELL][x/AIRCELL] < 0)
+			sim->hv[y/AIRCELL][x/AIRCELL] = MAX_TEMP;
 	}
 
 	auto &sd = SimulationData::CRef();
@@ -95,7 +95,7 @@ static int update(UPDATE_FUNC_ARGS)
 				auto rt = TYP(r);
 				if ((surround_space || elements[rt].Explosive) &&
 				    (rt!=PT_SPNG || parts[ID(r)].life==0) &&
-					elements[rt].Flammable && sim->rng.chance(elements[rt].Flammable + int(sim->pv[(y+ry)/CELL][(x+rx)/CELL] * 10.0f), 1000))
+					elements[rt].Flammable && sim->rng.chance(elements[rt].Flammable + int(sim->pv[(y+ry)/AIRCELL][(x+rx)/AIRCELL] * 10.0f), 1000))
 				{
 					//@ LIGH + flammable -> LIGH + FIRE
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_FIRE);
@@ -103,7 +103,7 @@ static int update(UPDATE_FUNC_ARGS)
 					parts[ID(r)].life = sim->rng.between(180, 259);
 					parts[ID(r)].tmp = parts[ID(r)].ctype = 0;
 					if (elements[rt].Explosive)
-						sim->pv[y/CELL][x/CELL] += 0.25f * CFDS;
+						sim->pv[y/AIRCELL][x/AIRCELL] += AirAdd(0.25f * CFDS);
 				}
 				switch (rt)
 				{
@@ -119,7 +119,7 @@ static int update(UPDATE_FUNC_ARGS)
 				case PT_DEUT:
 				case PT_PLUT:
 					parts[ID(r)].temp = restrict_flt(parts[ID(r)].temp+powderful, MIN_TEMP, MAX_TEMP);
-					sim->pv[y/CELL][x/CELL] = restrict_flt(sim->pv[y/CELL][x/CELL] + powderful/35, MIN_PRESSURE, MAX_PRESSURE);
+					sim->pv[y/AIRCELL][x/AIRCELL] = restrict_flt(sim->pv[y/AIRCELL][x/AIRCELL] + AirAdd(powderful/35), MIN_PRESSURE, MAX_PRESSURE);
 					if (sim->rng.chance(1, 3))
 					{
 						//@ LIGH + DEUT/PLUT -> LIGH + NEUT
@@ -156,7 +156,7 @@ static int update(UPDATE_FUNC_ARGS)
 				}
 				if ((elements[TYP(r)].Properties&PROP_CONDUCTS) && parts[ID(r)].life==0)
 					sim->create_part(ID(r),x+rx,y+ry,PT_SPRK);
-				sim->pv[y/CELL][x/CELL] = restrict_flt(sim->pv[y/CELL][x/CELL] + powderful/400, MIN_PRESSURE, MAX_PRESSURE);
+				sim->pv[y/AIRCELL][x/AIRCELL] = restrict_flt(sim->pv[y/AIRCELL][x/AIRCELL] + AirAdd(powderful/400), MIN_PRESSURE, MAX_PRESSURE);
 				if (!sd.IsHeatInsulator(parts[ID(r)])) parts[ID(r)].temp = restrict_flt(parts[ID(r)].temp+powderful/1.3, MIN_TEMP, MAX_TEMP);
 			}
 		}

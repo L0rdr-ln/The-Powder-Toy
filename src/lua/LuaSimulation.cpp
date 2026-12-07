@@ -174,10 +174,48 @@ static int LuaBlockMap(lua_State *L, Accessor accessor)
 	return LuaBlockMapImpl<false>(L, ItemType(0), ItemType(0), accessor);
 }
 
+// The air maps are finer than blocks (AIRSCALE x AIRSCALE air cells per block), but the Lua API keeps block coordinates so existing
+// scripts keep working: reading a block gives the average of its air cells, writing a block sets all of them.
+template<class Accessor>
+static int LuaAirMap(lua_State *L, float minValue, float maxValue, Accessor accessor)
+{
+	auto pos = Vec2{ luaL_checkint(L, 1), luaL_checkint(L, 2) };
+	if (!CELLS.OriginRect().Contains(pos))
+	{
+		return luaL_error(L, "Coordinates (%i, %i) out of range", pos.X, pos.Y);
+	}
+	auto argc = lua_gettop(L);
+	if (argc == 2)
+	{
+		auto sum = 0.0f;
+		for (auto sy = 0; sy < AIRSCALE; sy++)
+			for (auto sx = 0; sx < AIRSCALE; sx++)
+				sum += accessor(Vec2{ pos.X*AIRSCALE+sx, pos.Y*AIRSCALE+sy });
+		lua_pushnumber(L, lua_Number(sum / AIRAREA));
+		return 1;
+	}
+	GetLSI()->AssertMutableSimEvent();
+	auto size = Vec2{ 1, 1 };
+	auto valuePos = 3;
+	if (argc > 3)
+	{
+		size = Vec2{ luaL_checkint(L, 3), luaL_checkint(L, 4) };
+		valuePos = 5;
+	}
+	auto value = float(luaL_checknumber(L, valuePos));
+	if (value > maxValue) value = maxValue;
+	if (value < minValue) value = minValue;
+	for (auto p : CELLS.OriginRect() & RectSized(pos, size))
+		for (auto sy = 0; sy < AIRSCALE; sy++)
+			for (auto sx = 0; sx < AIRSCALE; sx++)
+				accessor(Vec2{ p.X*AIRSCALE+sx, p.Y*AIRSCALE+sy }) = value;
+	return 0;
+}
+
 static int velocityX(lua_State *L)
 {
 	auto *lsi = GetLSI();
-	return LuaBlockMap(L, MIN_PRESSURE, MAX_PRESSURE, [lsi](Vec2<int> p) -> float & {
+	return LuaAirMap(L, MIN_PRESSURE, MAX_PRESSURE, [lsi](Vec2<int> p) -> float & {
 		return lsi->sim->vx[p.Y][p.X];
 	});
 }
@@ -185,7 +223,7 @@ static int velocityX(lua_State *L)
 static int velocityY(lua_State *L)
 {
 	auto *lsi = GetLSI();
-	return LuaBlockMap(L, MIN_PRESSURE, MAX_PRESSURE, [lsi](Vec2<int> p) -> float & {
+	return LuaAirMap(L, MIN_PRESSURE, MAX_PRESSURE, [lsi](Vec2<int> p) -> float & {
 		return lsi->sim->vy[p.Y][p.X];
 	});
 }
@@ -193,7 +231,7 @@ static int velocityY(lua_State *L)
 static int ambientHeat(lua_State *L)
 {
 	auto *lsi = GetLSI();
-	return LuaBlockMap(L, MIN_TEMP, MAX_TEMP, [lsi](Vec2<int> p) -> float & {
+	return LuaAirMap(L, MIN_TEMP, MAX_TEMP, [lsi](Vec2<int> p) -> float & {
 		return lsi->sim->hv[p.Y][p.X];
 	});
 }
@@ -201,7 +239,7 @@ static int ambientHeat(lua_State *L)
 static int pressure(lua_State *L)
 {
 	auto *lsi = GetLSI();
-	return LuaBlockMap(L, MIN_PRESSURE, MAX_PRESSURE, [lsi](Vec2<int> p) -> float & {
+	return LuaAirMap(L, MIN_PRESSURE, MAX_PRESSURE, [lsi](Vec2<int> p) -> float & {
 		return lsi->sim->pv[p.Y][p.X];
 	});
 }
@@ -967,8 +1005,8 @@ static int resetPressure(lua_State *L)
 	width = std::clamp(width, 0, XCELLS - x1);
 	height = std::clamp(height, 0, YCELLS - y1);
 
-	for (int nx = x1; nx<x1+width; nx++)
-		for (int ny = y1; ny<y1+height; ny++)
+	for (int nx = x1*AIRSCALE; nx<(x1+width)*AIRSCALE; nx++) // block coordinates -> air cells
+		for (int ny = y1*AIRSCALE; ny<(y1+height)*AIRSCALE; ny++)
 		{
 			lsi->sim->pv[ny][nx] = lsi->sim->air->edgePressure;
 		}
@@ -1966,8 +2004,8 @@ static int resetVelocity(lua_State *L)
 	width = std::clamp(width, 0, XCELLS - 1 - x1);
 	height = std::clamp(height, 0, YCELLS - 1 - y1);
 
-	for (int nx = x1; nx < x1 + width; nx++)
-		for (int ny = y1; ny < y1 + height; ny++)
+	for (int nx = x1*AIRSCALE; nx < (x1 + width)*AIRSCALE; nx++) // block coordinates -> air cells
+		for (int ny = y1*AIRSCALE; ny < (y1 + height)*AIRSCALE; ny++)
 		{
 			lsi->sim->vx[ny][nx] = 0;
 			lsi->sim->vy[ny][nx] = 0;
@@ -2134,6 +2172,10 @@ void LuaSimulation::Open(lua_State *L)
 	LCONST(XCELLS);
 	LCONST(YCELLS);
 	LCONST(NCELL);
+	LCONST(AIRCELL);
+	LCONST(AXCELLS);
+	LCONST(AYCELLS);
+	LCONST(NAIRCELL);
 	LCONST(XRES);
 	LCONST(YRES);
 	LCONST(XCNTR);

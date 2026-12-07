@@ -43,8 +43,8 @@ String sign::getDisplayText(const RenderableSimulation *sim, int &x0, int &y0, i
 				{
 					part = &(sim->parts[ID(sim->pmap[y][x])]);
 				}
-				pressure = sim->pv[y/CELL][x/CELL];
-				aheat = sim->hv[y/CELL][x/CELL] - 273.15f;
+				pressure = sim->pv[y/AIRCELL][x/AIRCELL];
+				aheat = sim->hv[y/AIRCELL][x/AIRCELL] - 273.15f;
 			}
 
 			String remaining_text = text;

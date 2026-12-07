@@ -70,7 +70,7 @@ void Element_BOMB_explode(Simulation* sim, int x, int y)
 				{
 					if (nt)
 						sim->kill_part(ID(r));
-					sim->pv[ynxj/CELL][xnxi/CELL] += 0.1f;
+					sim->pv[ynxj/AIRCELL][xnxi/AIRCELL] += AirAdd(0.1f);
 					//@ BOMB -> EMBR
 					auto nb = sim->create_part(-3, xnxi, ynxj, PT_EMBR);
 					if (nb!=-1)

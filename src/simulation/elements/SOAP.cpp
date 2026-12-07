@@ -265,7 +265,7 @@ static int update(UPDATE_FUNC_ARGS)
 	}
 	else
 	{
-		if (sim->pv[y/CELL][x/CELL]>0.5f || sim->pv[y/CELL][x/CELL]<(-0.5f))
+		if (sim->pv[y/AIRCELL][x/AIRCELL]>0.5f || sim->pv[y/AIRCELL][x/AIRCELL]<(-0.5f))
 		{
 			parts[i].ctype = 1;
 			parts[i].life = 10;

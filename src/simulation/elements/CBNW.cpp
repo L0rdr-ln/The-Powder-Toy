@@ -52,14 +52,14 @@ static int update(UPDATE_FUNC_ARGS)
 {
 	auto &sd = SimulationData::CRef();
 	auto &elements = sd.elements;
-	if (sim->pv[y/CELL][x/CELL]<=3)
+	if (sim->pv[y/AIRCELL][x/AIRCELL]<=3)
 	{
-		if (sim->pv[y/CELL][x/CELL] <= -0.5 || sim->rng.chance(1, 4000))
+		if (sim->pv[y/AIRCELL][x/AIRCELL] <= -0.5 || sim->rng.chance(1, 4000))
 		{
 			//@ CBNW -> CO2
 			sim->part_change_type(i,x,y,PT_CO2);
 			parts[i].ctype = 5;
-			sim->pv[y/CELL][x/CELL] += 0.5f;
+			sim->pv[y/AIRCELL][x/AIRCELL] += AirAdd(0.5f);
 		}
 	}
 	if (parts[i].tmp2!=20) {
@@ -78,7 +78,7 @@ static int update(UPDATE_FUNC_ARGS)
 			//@ CBNW -> CO2
 			sim->part_change_type(i,x,y,PT_CO2);
 			parts[i].ctype = 5;
-			sim->pv[y/CELL][x/CELL] += 0.2f;
+			sim->pv[y/AIRCELL][x/AIRCELL] += AirAdd(0.2f);
 		}
 		parts[i].tmp--;
 	}
@@ -96,12 +96,12 @@ static int update(UPDATE_FUNC_ARGS)
 					//Start explode
 					parts[i].tmp = sim->rng.between(0, 24);
 				}
-				else if((elements[TYP(r)].Properties&TYPE_SOLID) && TYP(r)!=PT_DMND && TYP(r)!=PT_GLAS && parts[i].tmp == 0 && sim->rng.chance(int(2 - sim->pv[y/CELL][x/CELL]), 6667))
+				else if((elements[TYP(r)].Properties&TYPE_SOLID) && TYP(r)!=PT_DMND && TYP(r)!=PT_GLAS && parts[i].tmp == 0 && sim->rng.chance(int(2 - sim->pv[y/AIRCELL][x/AIRCELL]), 6667))
 				{
 					//@ CBNW -> CO2
 					sim->part_change_type(i,x,y,PT_CO2);
 					parts[i].ctype = 5;
-					sim->pv[y/CELL][x/CELL] += 0.2f;
+					sim->pv[y/AIRCELL][x/AIRCELL] += AirAdd(0.2f);
 				}
 				if (TYP(r)==PT_CBNW)
 				{

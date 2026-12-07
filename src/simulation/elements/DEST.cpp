@@ -63,17 +63,17 @@ static int update(UPDATE_FUNC_ARGS)
 	if (parts[i].life<=0 || parts[i].life>37)
 	{
 		parts[i].life = sim->rng.between(30, 49);
-		sim->pv[y/CELL][x/CELL]+=60.0f;
+		sim->pv[y/AIRCELL][x/AIRCELL]+= AirAdd(60.0f);
 	}
 	if (rt == PT_PLUT || rt == PT_DEUT)
 	{
-		sim->pv[y/CELL][x/CELL]+=20.0f;
+		sim->pv[y/AIRCELL][x/AIRCELL]+= AirAdd(20.0f);
 		if (sim->rng.chance(1, 2))
 		{
 			//@ DEST + PLUT/DEUT -> DEST + NEUT
 			sim->create_part(ID(r), x+rx, y+ry, PT_NEUT);
 			parts[ID(r)].temp = MAX_TEMP;
-			sim->pv[y/CELL][x/CELL] += 10.0f;
+			sim->pv[y/AIRCELL][x/AIRCELL] += AirAdd(10.0f);
 			parts[i].life-=4;
 		}
 	}
@@ -92,7 +92,7 @@ static int update(UPDATE_FUNC_ARGS)
 	else if (!sd.IsHeatInsulator(parts[ID(r)]))
 		parts[ID(r)].temp = MAX_TEMP;
 	parts[i].temp=MAX_TEMP;
-	sim->pv[y/CELL][x/CELL] = restrict_flt(sim->pv[y/CELL][x/CELL] + 80.0f, MIN_PRESSURE, MAX_PRESSURE);
+	sim->pv[y/AIRCELL][x/AIRCELL] = restrict_flt(sim->pv[y/AIRCELL][x/AIRCELL] + AirAdd(80.0f), MIN_PRESSURE, MAX_PRESSURE);
 
 	return 0;
 }

@@ -97,10 +97,11 @@ struct RenderableSimulation
 	playerst player2;
 	fighterst fighters[MAX_FIGHTERS]; //Defined in Stickman.h
 
-	float vx[YCELLS][XCELLS];
-	float vy[YCELLS][XCELLS];
-	float pv[YCELLS][XCELLS];
-	float hv[YCELLS][XCELLS];
+	// air maps: AIRCELL-sized cells (finer than the CELL-sized wall and gravity maps)
+	float vx[AYCELLS][AXCELLS];
+	float vy[AYCELLS][AXCELLS];
+	float pv[AYCELLS][AXCELLS];
+	float hv[AYCELLS][AXCELLS];
 
 	unsigned char bmap[YCELLS][XCELLS];
 	unsigned char emap[YCELLS][XCELLS];

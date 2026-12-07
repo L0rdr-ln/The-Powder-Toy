@@ -26,15 +26,15 @@ static int perform(SimTool *tool, Simulation * sim, Particle * cpart, int x, int
 		if(brushX == x && brushY == y)
 			return 1;
 
-		float *vx = &sim->vx[y / CELL][x / CELL];
-		float *vy = &sim->vy[y / CELL][x / CELL];
+		float *vx = &sim->vx[y / AIRCELL][x / AIRCELL];
+		float *vy = &sim->vy[y / AIRCELL][x / AIRCELL];
 
 		auto dvx = float(brushX - x);
 		auto dvy = float(brushY - y);
 		float invsqr = 1/sqrtf(dvx*dvx + dvy*dvy);
 
-		*vx -= (strength / 16) * (-dvy)*invsqr;
-		*vy -= (strength / 16) * dvx*invsqr;
+		*vx -= AirAdd(strength / 16) * (-dvy)*invsqr;
+		*vy -= AirAdd(strength / 16) * dvx*invsqr;
 
 		// Clamp velocities
 		if (*vx > MAX_PRESSURE)

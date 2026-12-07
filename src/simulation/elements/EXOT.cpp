@@ -132,9 +132,9 @@ static int update(UPDATE_FUNC_ARGS)
 		}
 	}
 	else if(parts[i].life < 1001)
-		sim->pv[y/CELL][x/CELL] += (parts[i].tmp2*CFDS)/160000;
+		sim->pv[y/AIRCELL][x/AIRCELL] += AirAdd((parts[i].tmp2*CFDS)/160000);
 
-	if (sim->pv[y/CELL][x/CELL]>200 && parts[i].temp>9000 && parts[i].tmp2>200)
+	if (sim->pv[y/AIRCELL][x/AIRCELL]>200 && parts[i].temp>9000 && parts[i].tmp2>200)
 	{
 		parts[i].tmp2 = 6000;
 		//@ EXOT -> WARP
@@ -188,7 +188,7 @@ static int update(UPDATE_FUNC_ARGS)
 	{
 		parts[i].vx = 0;
 		parts[i].vy = 0;
-		sim->pv[y/CELL][x/CELL] -= 0.01f;
+		sim->pv[y/AIRCELL][x/AIRCELL] -= AirAdd(0.01f);
 		parts[i].tmp--;
 	}
 	return 0;

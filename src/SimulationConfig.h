@@ -1,5 +1,6 @@
 #pragma once
 #include <cstdint>
+#include <cmath>
 #include <common/Vec2.h>
 
 constexpr int MENUSIZE = 40;
@@ -26,6 +27,24 @@ constexpr Vec2<int> WINDOW = RES + Vec2(BARSIZE, MENUSIZE);
 
 constexpr int WINDOWW = WINDOW.X;
 constexpr int WINDOWH = WINDOW.Y;
+
+// Air (pressure, air velocity and ambient heat) runs on a finer grid than walls and gravity. Walls, gravity and the save format
+// stay on CELL-sized blocks; each block holds AIRSCALE x AIRSCALE air cells.
+constexpr int AIRCELL = 2;
+static_assert(CELL % AIRCELL == 0, "CELL must be a multiple of AIRCELL");
+constexpr int AIRSCALE = CELL / AIRCELL;                 // air cells per block, along each axis
+constexpr int AIRAREA  = AIRSCALE * AIRSCALE;            // air cells per block
+constexpr Vec2<int> AIRCELLS = CELLS * AIRSCALE;
+constexpr int AXCELLS  = AIRCELLS.X;
+constexpr int AYCELLS  = AIRCELLS.Y;
+constexpr int NAIRCELL = AXCELLS * AYCELLS;
+// The air solver can move a wave at most one air cell per step, so it takes AIRSCALE steps per frame to keep waves travelling as
+// many pixels per frame as they did on the old 4x4 grid.
+constexpr int AIRSUBSTEPS = AIRSCALE;
+// An air cell is 1/AIRAREA of a block and holds 1/AIRAREA as many particles, so a particle's effect on its air cell is applied as if
+// AIRAREA times: that keeps explosions, black holes, drag and so on as strong per area as they were on the old 4x4 grid.
+constexpr float AirAdd(float amount) { return amount * AIRAREA; }          // for "add this much pressure/velocity/heat"
+inline float AirRelax(float rate) { return 1.0f - std::pow(1.0f - rate, float(AIRAREA)); }   // for "move a fraction 'rate' toward a target"
 
 constexpr int MAXSIGNS = 16;
 

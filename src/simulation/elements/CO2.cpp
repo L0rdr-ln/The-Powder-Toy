@@ -92,7 +92,7 @@ static int update(UPDATE_FUNC_ARGS)
 			}
 		}
 	}
-	if (parts[i].temp > 9773.15 && sim->pv[y/CELL][x/CELL] > 200.0f)
+	if (parts[i].temp > 9773.15 && sim->pv[y/AIRCELL][x/AIRCELL] > 200.0f)
 	{
 		if (sim->rng.chance(1, 5))
 		{
@@ -110,7 +110,7 @@ static int update(UPDATE_FUNC_ARGS)
 					parts[j].temp = MAX_TEMP;
 			}
 			parts[i].temp = MAX_TEMP;
-			sim->pv[y/CELL][x/CELL] += 100;
+			sim->pv[y/AIRCELL][x/AIRCELL] += AirAdd(100);
 		}
 	}
 	return 0;

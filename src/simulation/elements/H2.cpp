@@ -59,14 +59,14 @@ static int update(UPDATE_FUNC_ARGS)
 				if (!r)
 					continue;
 				auto rt = TYP(r);
-				if (sim->pv[y/CELL][x/CELL] > 8.0f && rt == PT_DESL)
+				if (sim->pv[y/AIRCELL][x/AIRCELL] > 8.0f && rt == PT_DESL)
 				{
 					//@ H2 + DESL -> OIL + WATR
 					sim->part_change_type(ID(r),x+rx,y+ry,PT_WATR);
 					sim->part_change_type(i,x,y,PT_OIL);
 					return 1;
 				}
-				if (sim->pv[y/CELL][x/CELL] > 45.0f)
+				if (sim->pv[y/AIRCELL][x/AIRCELL] > 45.0f)
 				{
 					if (parts[ID(r)].temp > 2273.15)
 						continue;
@@ -98,7 +98,7 @@ static int update(UPDATE_FUNC_ARGS)
 			}
 		}
 	}
-	if (parts[i].temp > 2273.15 && sim->pv[y/CELL][x/CELL] > 50.0f)
+	if (parts[i].temp > 2273.15 && sim->pv[y/AIRCELL][x/AIRCELL] > 50.0f)
 	{
 		if (sim->rng.chance(1, 5))
 		{
@@ -137,7 +137,7 @@ static int update(UPDATE_FUNC_ARGS)
 				}
 			}
 			parts[i].temp = temp + sim->rng.between(750, 1249);
-			sim->pv[y/CELL][x/CELL] += 30;
+			sim->pv[y/AIRCELL][x/AIRCELL] += AirAdd(30);
 			return 1;
 		}
 	}

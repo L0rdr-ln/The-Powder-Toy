@@ -56,12 +56,12 @@ static int update(UPDATE_FUNC_ARGS)
 {
 	auto &sd = SimulationData::CRef();
 	auto &elements = sd.elements;
-	if (!parts[i].tmp2 && sim->pv[y/CELL][x/CELL]>4.0f)
+	if (!parts[i].tmp2 && sim->pv[y/AIRCELL][x/AIRCELL]>4.0f)
 		parts[i].tmp2 = sim->rng.between(80, 119);
 	if (parts[i].tmp2)
 	{
-		parts[i].vx += ADVECTION*sim->vx[y/CELL][x/CELL];
-		parts[i].vy += ADVECTION*sim->vy[y/CELL][x/CELL];
+		parts[i].vx += ADVECTION*sim->vx[y/AIRCELL][x/AIRCELL];
+		parts[i].vy += ADVECTION*sim->vy[y/AIRCELL][x/AIRCELL];
 		parts[i].tmp2--;
 		if(!parts[i].tmp2){
 			sim->kill_part(i);

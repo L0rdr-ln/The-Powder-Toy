@@ -82,9 +82,9 @@ static int update(UPDATE_FUNC_ARGS)
 										auto fy = sin(angle) * 7.0f;
 										parts[ID(rr)].vx += fx;
 										parts[ID(rr)].vy += fy;
-										sim->vx[(y+nxj)/CELL][(x+nxi)/CELL] += fx;
-										sim->vy[(y+nxj)/CELL][(x+nxi)/CELL] += fy;
-										sim->pv[(y+nxj)/CELL][(x+nxi)/CELL] += 1.0f;
+										sim->vx[(y+nxj)/AIRCELL][(x+nxi)/AIRCELL] += AirAdd(fx);
+										sim->vy[(y+nxj)/AIRCELL][(x+nxi)/AIRCELL] += AirAdd(fy);
+										sim->pv[(y+nxj)/AIRCELL][(x+nxi)/AIRCELL] += AirAdd(1.0f);
 										auto t = TYP(rr);
 										if (t && elements[t].HighPressureTransition>-1 && elements[t].HighPressureTransition<PT_NUM)
 											sim->part_change_type(ID(rr), x+nxi, y+nxj, elements[t].HighPressureTransition);

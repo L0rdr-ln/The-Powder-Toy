@@ -53,12 +53,12 @@ static int update(UPDATE_FUNC_ARGS)
 {
 	auto &sd = SimulationData::CRef();
 	auto &elements = sd.elements;
-	if (!parts[i].life && sim->pv[y/CELL][x/CELL]>4.0f)
+	if (!parts[i].life && sim->pv[y/AIRCELL][x/AIRCELL]>4.0f)
 		parts[i].life = sim->rng.between(80, 119);
 	if (parts[i].life)
 	{
-		parts[i].vx += ADVECTION*sim->vx[y/CELL][x/CELL];
-		parts[i].vy += ADVECTION*sim->vy[y/CELL][x/CELL];
+		parts[i].vx += ADVECTION*sim->vx[y/AIRCELL][x/AIRCELL];
+		parts[i].vy += ADVECTION*sim->vy[y/AIRCELL][x/AIRCELL];
 	}
 	if (parts[i].ctype<=0 || parts[i].ctype>=PT_NUM || !elements[parts[i].ctype].Enabled)
 	{

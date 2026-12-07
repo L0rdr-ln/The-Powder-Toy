@@ -68,15 +68,15 @@ int Element_VIBR_update(UPDATE_FUNC_ARGS)
 			parts[i].temp += 3;
 		}
 		//Pressure absorption code
-		if (sim->pv[y/CELL][x/CELL] > 2.5)
+		if (sim->pv[y/AIRCELL][x/AIRCELL] > 2.5)
 		{
 			parts[i].tmp += 7;
-			sim->pv[y/CELL][x/CELL]--;
+			sim->pv[y/AIRCELL][x/AIRCELL]--;
 		}
-		else if (sim->pv[y/CELL][x/CELL] < -2.5)
+		else if (sim->pv[y/AIRCELL][x/AIRCELL] < -2.5)
 		{
 			parts[i].tmp -= 2;
-			sim->pv[y/CELL][x/CELL]++;
+			sim->pv[y/AIRCELL][x/AIRCELL]++;
 		}
 		//initiate explosion counter
 		if (parts[i].tmp > 1000)
@@ -130,7 +130,7 @@ int Element_VIBR_update(UPDATE_FUNC_ARGS)
 				sim->create_part(i, x, y, PT_EXOT);
 				parts[i].tmp2 = (rndstore >> 9) % 1000;
 				parts[i].temp=9000;
-				sim->pv[y/CELL][x/CELL] += 50;
+				sim->pv[y/AIRCELL][x/AIRCELL] += AirAdd(50);
 
 				return 1;
 			}
@@ -185,7 +185,7 @@ int Element_VIBR_update(UPDATE_FUNC_ARGS)
 				if (parts[i].type != PT_BVBR && TYP(r) == PT_ANAR)
 				{
 					sim->part_change_type(i,x,y,PT_BVBR);
-					sim->pv[y/CELL][x/CELL] -= 1;
+					sim->pv[y/AIRCELL][x/AIRCELL] -= AirAdd(1);
 				}
 			}
 		}

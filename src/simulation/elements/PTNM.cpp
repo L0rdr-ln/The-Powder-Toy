@@ -62,7 +62,7 @@ static void wtrv_reactions(int wtrv1_id, UPDATE_FUNC_ARGS)
 				int rt = TYP(r);
 
 				//@ PTNM + WTRV + BCOL -> PTNM + OIL
-				if (rt == PT_BCOL && parts[ID(r)].temp > 200.0f + 273.15f && parts[wtrv1_id].temp > 200.0f + 273.15f && sim->pv[(y + ry) / CELL][(x + rx) / CELL] > 7.f)
+				if (rt == PT_BCOL && parts[ID(r)].temp > 200.0f + 273.15f && parts[wtrv1_id].temp > 200.0f + 273.15f && sim->pv[(y + ry) / AIRCELL][(x + rx) / AIRCELL] > 7.f)
 				{
 					sim->part_change_type(ID(r), x + rx, y + ry, PT_OIL);
 					sim->kill_part(wtrv1_id);
@@ -117,7 +117,7 @@ static void hygn_reactions(int hygn1_id, UPDATE_FUNC_ARGS)
 
 					parts[ID(r)].temp += 1000.0f;
 					parts[hygn1_id].temp += 1000.0f;
-					sim->pv[(y + ry) / CELL][(x + rx) / CELL] += 10.0f;
+					sim->pv[(y + ry) / AIRCELL][(x + rx) / AIRCELL] += AirAdd(10.0f);
 
 					int j = sim->create_part(-3, x + rx, y + ry, PT_PHOT);
 					if (j > -1)
@@ -218,7 +218,7 @@ static int update(UPDATE_FUNC_ARGS)
 					switch (rt)
 					{
 					case PT_GAS: // GAS + > 2 pressure + >= 200 C -> INSL
-						if (parts[ID(r)].temp >= 200.0f + 273.15f && sim->pv[(y + ry) / CELL][(x + rx) / CELL] > 2.0f)
+						if (parts[ID(r)].temp >= 200.0f + 273.15f && sim->pv[(y + ry) / AIRCELL][(x + rx) / AIRCELL] > 2.0f)
 						{
 							//@ PTNM + GAS -> PTNM + INSL
 							sim->part_change_type(ID(r), x + rx, y + ry, PT_INSL);
@@ -227,7 +227,7 @@ static int update(UPDATE_FUNC_ARGS)
 						break;
 
 					case PT_BREC: // BREL + > 1000 C + > 50 pressure -> EXOT
-						if (parts[ID(r)].temp > 1000.0f + 273.15f && sim->pv[(y + ry) / CELL][(x + rx) / CELL] > 50.0f)
+						if (parts[ID(r)].temp > 1000.0f + 273.15f && sim->pv[(y + ry) / AIRCELL][(x + rx) / AIRCELL] > 50.0f)
 						{
 							//@ PTNM + BREC -> PTNM + EXOT
 							sim->part_change_type(ID(r), x + rx, y + ry, PT_EXOT);

@@ -124,7 +124,7 @@ static int update(UPDATE_FUNC_ARGS)
 			if (parts[i].temp > 5273.15)
 				parts[i].tmp |= 0x4;
 			parts[i].temp = 3500;
-			sim->pv[y/CELL][x/CELL] += 1;
+			sim->pv[y/AIRCELL][x/AIRCELL] += AirAdd(1);
 		}
 		break;
 	case PT_TESC:
@@ -153,12 +153,12 @@ static int update(UPDATE_FUNC_ARGS)
 							parts[p].tmp=int(atan2(-ry, float(rx))*360/std::numbers::pi_v<float>);
 							parts[p].dcolour = parts[i].dcolour;
 							parts[i].temp = restrict_flt(parts[i].temp - (parts[i].tmp * 2 + parts[i].temp / 5), MIN_TEMP, MAX_TEMP); // slight self-cooling
-							if (fabs(sim->pv[y/CELL][x/CELL])!=0.0f)
+							if (fabs(sim->pv[y/AIRCELL][x/AIRCELL])!=0.0f)
 							{
-								if (fabs(sim->pv[y/CELL][x/CELL])<=0.5f)
-									sim->pv[y/CELL][x/CELL]=0;
+								if (fabs(sim->pv[y/AIRCELL][x/AIRCELL])<=0.5f)
+									sim->pv[y/AIRCELL][x/AIRCELL]=0;
 								else
-									sim->pv[y/CELL][x/CELL]-=(sim->pv[y/CELL][x/CELL]>0)?0.5:-0.5;
+									sim->pv[y/AIRCELL][x/AIRCELL]-=(sim->pv[y/AIRCELL][x/AIRCELL]>0)?AirAdd(0.5f):AirAdd(-0.5f);
 							}
 						}
 					}
@@ -327,7 +327,7 @@ static int update(UPDATE_FUNC_ARGS)
 					switch (receiver)
 					{
 					case PT_QRTZ:
-						if ((sender==PT_NSCN||sender==PT_METL||sender==PT_PSCN||sender==PT_QRTZ) && (parts[ID(r)].temp<173.15||sim->pv[(y+ry)/CELL][(x+rx)/CELL]>8))
+						if ((sender==PT_NSCN||sender==PT_METL||sender==PT_PSCN||sender==PT_QRTZ) && (parts[ID(r)].temp<173.15||sim->pv[(y+ry)/AIRCELL][(x+rx)/AIRCELL]>8))
 							return true;
 						return false;
 					case PT_NTCT:

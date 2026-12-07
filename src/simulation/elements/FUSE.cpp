@@ -65,7 +65,7 @@ static int update(UPDATE_FUNC_ARGS)
 				parts[r].life = 50;
 		}
 	}
-	if ((sim->pv[y/CELL][x/CELL] > 2.7f) && parts[i].tmp>40)
+	if ((sim->pv[y/AIRCELL][x/AIRCELL] > 2.7f) && parts[i].tmp>40)
 		parts[i].tmp=39;
 	else if (parts[i].tmp<=0) {
 		//@ FUSE -> FSEP

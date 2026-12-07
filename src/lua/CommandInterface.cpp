@@ -610,16 +610,16 @@ AnyType CommandInterface::tptS_reset(std::deque<String> * words)
 
 	if (resetStr == "pressure")
 	{
-		for (int nx = 0; nx < XCELLS; nx++)
-			for (int ny = 0; ny < YCELLS; ny++)
+		for (int nx = 0; nx < AXCELLS; nx++)
+			for (int ny = 0; ny < AYCELLS; ny++)
 			{
 				sim->pv[ny][nx] = 0;
 			}
 	}
 	else if (resetStr == "velocity")
 	{
-		for (int nx = 0; nx < XCELLS; nx++)
-			for (int ny = 0; ny < YCELLS; ny++)
+		for (int nx = 0; nx < AXCELLS; nx++)
+			for (int ny = 0; ny < AYCELLS; ny++)
 			{
 				sim->vx[ny][nx] = 0;
 				sim->vy[ny][nx] = 0;

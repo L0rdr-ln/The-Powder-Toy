@@ -81,11 +81,11 @@ static int update(UPDATE_FUNC_ARGS)
 			}
 		}
 	}
-	int ctype = int(sim->pv[y/CELL][x/CELL]*16);
+	int ctype = int(sim->pv[y/AIRCELL][x/AIRCELL]*16);
 	if (ctype < 0)
 		ctype = 0;
 	parts[i].ctype = ctype;
-	parts[i].tmp = abs((int)((sim->vx[y/CELL][x/CELL]+sim->vy[y/CELL][x/CELL])*16.0f)) + abs((int)((parts[i].vx+parts[i].vy)*64.0f));
+	parts[i].tmp = abs((int)((sim->vx[y/AIRCELL][x/AIRCELL]+sim->vy[y/AIRCELL][x/AIRCELL])*16.0f)) + abs((int)((parts[i].vx+parts[i].vy)*64.0f));
 
 	return 0;
 }
